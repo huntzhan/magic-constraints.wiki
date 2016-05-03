@@ -43,6 +43,8 @@ Each parameter should be bound with a type annotation. If missing, a `SyntaxErro
 
 ```python
 # func1 is equivalent to func2.
+
+
 @function_constraints
 def func1():
     pass
@@ -145,6 +147,22 @@ should accept only one `POSITIONAL_ONLY` argument.
 [12]: https://docs.python.org/3.5/library/inspect.html#inspect.Parameter.kind
 [13]: https://docs.python.org/2/reference/lexical_analysis.html#identifiers
 
+### Deferred Evaluation And Type Checking
+
+Due to the side effect of touching `Iterable`, `Iterator` and `Callable`, type checking on such argument is deferred to the time that evaluation really happens. For example:
+
+```python
+# f should be a callable accepting an int argument.
+@function_constraints
+def function(f: Callable[[int], Any]):
+    # ok.
+    f(42)
+    # type error.
+    f(42.0)
+```
+
+Actually, there's no way to check `f` when calling `function`. In other to solve the problem, *magic-constraints* defer the type checking by tranforming `f` to `Callable[[int], Any](f)`. Similar strategy is applied to `Iterable` and `Iterator`.
+
 ## `method_constraints`
 
 `method_constraints` is a method decorator supporting three forms of invocations:
@@ -207,3 +225,5 @@ class Example(object):
     def __init__(self):
         assert self.a == 1
 ```
+
+
