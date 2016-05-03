@@ -10,18 +10,19 @@ type     ::=    abc
 abc      ::=    sequence
               | set
               | mapping 
-              | iterable
               | iterator
+              | iterable
+              | callable
 
 sequence ::=    Sequence
               | Sequence          [ type ]
-              | Sequence          [ type, ... ]
+              | Sequence          [ type , ... ]
               | MutableSequence
               | MutableSequence   [ type ]
-              | MutableSequence   [ type, ... ]
+              | MutableSequence   [ type , ... ]
               | ImmutableSequence
               | ImmutableSequence [ type ]
-              | ImmutableSequence [ type, ... ]
+              | ImmutableSequence [ type , ... ]
 
 set      ::=    Set
               | Set               [ type ]
@@ -31,19 +32,24 @@ set      ::=    Set
               | ImmutableSet      [ type ]
 
 mapping  ::=    Mapping
-              | Mapping           [ type, type ]
+              | Mapping           [ type , type ]
               | MutableMapping
-              | MutableMapping    [ type, type ]
+              | MutableMapping    [ type , type ]
               | ImmutableMapping
-              | ImmutableMapping  [ type, type ]
-
-iterable ::=    Iterable
-              | Iterable          [ type ]
-              | Iterable          [ type, ... ]
+              | ImmutableMapping  [ type , type ]
 
 iterator ::=    Iterator
               | Iterator          [ type ]
+              | Iterator          [ type , ... ]
 
+iterable ::=    Iterable
+              | Iterable          [ type ]
+              | Iterable          [ type , ... ]
+
+callable ::=    Callable
+              | Callable          [ [ type, ... ] , type ]
+              | Callable          [ Ellipsis , type ]
+              
 speical  ::=  | Union             [ type, ... ]
               | Any
               | Optional          [ type ]
@@ -55,62 +61,80 @@ Explanations are as follow.
 
 `type` means type object in Python. `abc` defines several supported ABCs. `speical` defines some type objects for some special purposes.
 
-## `sequence`
+## *sequence*
 
-`Sequence` is equivalent to [collections.abc.Sequence][3]. `MutableSequence` is equivalent to [collections.abc.MutableSequence][4]. `ImmutableSequence` is a `Sequence` that is not a `MutableSequence`.
+* `Sequence` is equivalent to [collections.abc.Sequence][3]. `MutableSequence` is equivalent to [collections.abc.MutableSequence][4]. `ImmutableSequence` is a `Sequence` that is not a `MutableSequence`.
 
-`Sequence[ type ]` specializes `Sequence`, accepting a sequence with instances of `type`.
+* `Sequence[ type ]` specializes `Sequence`, accepting a sequence with instances of `type`.
 
-`Sequence[ type, ... ]` specialized `Sequence`, accepting a sequence with instances of exactly mapping of `type, ...`. For example, `Sequence[int, float]` accepts `(1, 2.0)` or `[1, 2.0]`.
+* `Sequence[ type, ... ]` specialized `Sequence`, accepting a sequence with instances of exactly mapping of `type, ...`. For example, `Sequence[int, float]` accepts `(1, 2.0)` or `[1, 2.0]`.
 
-## `set`
+## *set*
 
-`Set` is equivalent to [collections.abc.Set][5]. `MutableSet` is equivalent to [collections.abc.MutableSet][6]. `ImmutableSet` is a `Set` that is not a `MutableSet`.
+* `Set` is equivalent to [collections.abc.Set][5]. `MutableSet` is equivalent to [collections.abc.MutableSet][6]. `ImmutableSet` is a `Set` that is not a `MutableSet`.
 
-`Set[ type ]` specializes `Sequence`, accepting a set with instances of `type`.
+* `Set[ type ]` specializes `Sequence`, accepting a set with instances of `type`.
 
-## `mapping`
+## *mapping*
 
-`Mapping` is equivalent to [collections.abc.Mapping][7]. `MutableMapping` is equivalent to [collections.abc. MutableMapping][8]. `ImmutableMapping` is equivalent to [types.MappingProxyType][9].
+* `Mapping` is equivalent to [collections.abc.Mapping][7]. `MutableMapping` is equivalent to [collections.abc. MutableMapping][8]. `ImmutableMapping` is equivalent to [types.MappingProxyType][9].
 
-`Mapping[ key_type, val_type ]` specializes `Mapping`, accepting items with key of `key_type` and value of `val_type`.
+* `Mapping[ key_type, val_type ]` specializes `Mapping`, accepting items with key of `key_type` and value of `val_type`.
 
-## `iterable`
+## *iterator*
 
-`Iterable` is equivalent to [collections.abc.Iterable][10].
+* `Iterator` is equivalent to [collections.abc.Iterator][11].
 
-Dual to the side effect of iterating the iterable, `isinstance(instance, Iterable[ type ])` and `isinstance(instance, Iterable[ type, ... ])` always return `False`.
-
-`Iterable[ type ](iterable)` and `Iterable[ type, ... ](iterable)` creates a iterable proxy with lazy type instrospection on its elements. Example:
+* `Iterator[ type ](iterator)` and `Iterator[ type, ... ](iterator)` creates a iterator proxy with lazy type instrospection on the elements pointed by the original iterator. Example:
 	
-```python
-for i in Iterable[int]([1, 2, 3]):
-    print(i)
-``` 
+    ```python
+    for i in Iterator[int](iter([1, 2, 3])):
+        print(i)
+    ``` 
 
-## `iterator`
+* Similar to `Sequence[ type ]`, `Iterator[ type ]` accepts an iterator represents arbitrary number of `type` elements.
 
-`Iterator` is equivalent to [collections.abc.Iterator][11].
+* Similar to `Sequence[ type, ... ]`, `Iterator[ type, ... ]` accepts an iterator represents instances of exactly mapping of `type, ...`.
 
-Dual to the side effect of iterating the iterator, `isinstance(instance, Iterator[ type ])` and `isinstance(instance, Iterator[ type, ... ])` always return `False`.
+*  Dual to the side effect of iterating the iterator, `isinstance(instance, Iterator[ type ])` and `isinstance(instance, Iterator[ type, ... ])` always return `False` and do nothing on the `instance` object.
 
-`Iterator[ type ](iterator)` and `Iterator[ type, ... ](iterator)` creates a iterator proxy with lazy type instrospection on the elements. Example:
+## *iterable*
+
+* `Iterable` is equivalent to [collections.abc.Iterable][10].
+
+* Similar to `Iterator[ ... ]`, `Iterable[ type ](iterable)` and `Iterable[ type, ... ](iterable)` creates a iterable proxy with lazy type instrospection on its elements. Example:
 	
-```python
-for i in Iterator[int](iter([1, 2, 3])):
-    print(i)
-``` 
+   ```python
+    for i in Iterable[int]([1, 2, 3]):
+        print(i)
+    ```
 
-## `special`
+* Similar to `Sequence[ type ]`, `Iterable[ type ]` accepts an iterable represents arbitrary number of `type` elements.
 
-`Union[ type, ... ]` acceps instance that match one of `type, ...`. For example, `isinstance(42, Union[int, float]` returns `True`.
+* Similar to `Sequence[ type, ... ]`, `Iterable[ type, ... ]` accepts an iterable represents instances of exactly mapping of `type, ...`.
 
-`Any` accepts any object, including type and non-type objects. It's guaranteed that `isinstance(..., Any)` returns `True` and `issubclass(..., Any)` returns `True`.
+*  Dual to the side effect of iterating the iterable, `isinstance(instance, Iterable[ type ])` and `isinstance(instance, Iterable[ type, ... ])` always return `False` and do nothing on the `instance` object.
 
-`Optional[T]` is equivalent to `Union[T, NoneType]`. 
+## *callable*
 
-`NoneType` is an alias of `type(None)`.
+* `Callable` is equivalent to [collections.abc.Callable][1] and [typing.Callable][2].
 
+* `Callable[ [ parameter_type, ... ] , return_type ]` accepts a callable with parameter types `[ parameter_type, ... ]` and return value type `return_type`.
+
+* `Callable[ Ellipsis , return_type ]` accepts a callable with arbitrary arguments and return value type `return_type`.
+
+## *special*
+
+* `Union[ type, ... ]` acceps instance that match one of `type, ...`. For example, `isinstance(42, Union[int, float]` returns `True`.
+
+* `Any` accepts any object, including type and non-type objects. It's guaranteed that `isinstance(..., Any)` returns `True` and `issubclass(..., Any)` returns `True`.
+
+* `Optional[T]` is equivalent to `Union[T, NoneType]`. 
+
+* `NoneType` is an alias of `type(None)`.
+
+[1]: https://docs.python.org/3/library/typing.html#callable
+[2]: https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable
 [3]: https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence
 [4]: https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableSequence
 [5]: https://docs.python.org/3/library/collections.abc.html#collections.abc.Set
