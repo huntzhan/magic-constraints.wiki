@@ -43,8 +43,6 @@ Each parameter should be bound with a type annotation. If missing, a `SyntaxErro
 
 ```python
 # func1 is equivalent to func2.
-
-
 @function_constraints
 def func1():
     pass
