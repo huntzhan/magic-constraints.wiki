@@ -94,7 +94,7 @@ Explanations are as follow.
 
 * Similar to `Sequence[ type ]`, `Iterator[ type ]` accepts an iterator represents arbitrary number of `type` elements.
 
-* Similar to `Sequence[ type, ... ]`, `Iterator[ type, ... ]` accepts an iterator represents instances of exactly mapping of `type, ...`.
+* Similar to `Sequence[ type, ... ]`, `Iterator[ type, ... ]` accepts an iterator represents instances with exactly mapping of `type, ...`.
 
 *  Dual to the side effect of iterating the iterator, `isinstance(instance, Iterator[ type ])` and `isinstance(instance, Iterator[ type, ... ])` always return `False` and do nothing on the `instance` object.
 
@@ -111,7 +111,7 @@ Explanations are as follow.
 
 * Similar to `Sequence[ type ]`, `Iterable[ type ]` accepts an iterable represents arbitrary number of `type` elements.
 
-* Similar to `Sequence[ type, ... ]`, `Iterable[ type, ... ]` accepts an iterable represents instances of exactly mapping of `type, ...`.
+* Similar to `Sequence[ type, ... ]`, `Iterable[ type, ... ]` accepts an iterable represents instances with exactly mapping of `type, ...`.
 
 *  Dual to the side effect of iterating the iterable, `isinstance(instance, Iterable[ type ])` and `isinstance(instance, Iterable[ type, ... ])` always return `False` and do nothing on the `instance` object.
 
@@ -133,6 +133,7 @@ Explanations are as follow.
 
 * `NoneType` is an alias of `type(None)`.
 
+
 [1]: https://docs.python.org/3/library/typing.html#callable
 [2]: https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable
 [3]: https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence
@@ -144,4 +145,3 @@ Explanations are as follow.
 [9]: https://docs.python.org/3.4/library/types.html#types.MappingProxyType
 [10]: https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable
 [11]: https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator
-
