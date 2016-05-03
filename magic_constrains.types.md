@@ -119,9 +119,24 @@ Explanations are as follow.
 
 * `Callable` is equivalent to [collections.abc.Callable][1] and [typing.Callable][2].
 
+* Similar to `Iterator` and `Iterable`, `Callable[ ... ](callable)` creates a callable wrapper with lazy type instrospection on the invocation of the `callable`. Example:
+
+    ```python
+    f = Callable[[int, float], float](lambda a, b: a + b)
+    
+    # ok
+    f(1, 42.0)
+    
+    # type error.
+    f(1, 42)
+    ```
+
+
 * `Callable[ [ parameter_type, ... ] , return_type ]` accepts a callable with parameter types `[ parameter_type, ... ]` and return value type `return_type`.
 
 * `Callable[ Ellipsis , return_type ]` accepts a callable with arbitrary arguments and return value type `return_type`.
+
+*  Dual to the side effect of invoking a callable, `isinstance(instance, Callable[ ... ])` always return `False` and do nothing on the `instance` object.
 
 ## *special*
 
