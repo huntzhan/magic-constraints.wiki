@@ -1,6 +1,6 @@
 # `magic_constrains.decorator`
 
-`magic_constrains` provides following decorators for parameter declaration:
+*magic_constrains* provides following decorators for parameter and return type declaration:
 
 * `function_constraints`
 * `method_constraints`
@@ -24,6 +24,7 @@ Example:
 def func1(foo: str, bar: Sequence[int]) -> Mapping[str, Sequence[int]]:
     return {foo: bar}
     
+    
 # py2 annotation hack.
 # NOT RECOMMENDED. Use the forms described later instead.
 def func2(foo, bar):
@@ -43,9 +44,11 @@ Each parameter should be bound with a type annotation. If missing, a `SyntaxErro
 ```python
 # func1 is equivalent to func2.
 
+
 @function_constraints
 def func1():
     pass
+
     
 @function_constraints
 def func2() -> Any:
@@ -74,7 +77,35 @@ number of parameters in the decorated function. Keyword-only parameter `return_t
 There are rules should be followed:
 
 * Only parameters with the the kind of `POSITIONAL_ONLY` or `POSITIONAL_OR_KEYWORD` are accepted, see [inspect.Parameter.kind][12] for more information.
-* If default value exists and it is not an instance of corresponding type, a `TypeError` will be raised.
+* If default value exists and the default value is not an instance of corresponding type, a `TypeError` will be raised.
+
+As a special case, `type_objects` could be `Ellipsis` to indicate the function accept arbitrary arguments, in other words, there's no checking on the function's parameters. When `type_objects` is `Ellipsis`, there's no limitation on the kind of function's parameters.
+
+```python
+@function_constraints(
+    ...,
+    # return value could be None or a sequence of ints.
+    return_type=Optional[Mapping[str, Sequence[int]]],
+)
+def func2(foo, bar):
+    return {foo: bar}
+    
+@function_constraints(...)
+def func3(*args, **kwargs):
+    return 'whatever you want.'
+```
+
+Notice that:
+
+* In Python 2, `...` is only supported in slicing. Passing `...` as the argument would cause a `SyntaxError`. For Python 2 user, use `Ellipsis` instead of `...`:
+
+    ```python
+    @function_constraints(Ellipsis, return_type=int)
+    def func3(*args, **kwargs):
+        return 42
+    ```
+
+* `function_constraints(...)(decorated_function)` makes no sense.
 
 ### `function_constraints(*contraints)`
 
@@ -111,7 +142,7 @@ should accept only one `POSITIONAL_ONLY` argument.
 
 #### `ReturnType(type_, validator=None)`
 
-`ReturnType` accepts less arguments than `Parameter`. The meaning of `ReturnType`'s parameter is identical to `Parameter`, see `Parameter` for the details.
+* `ReturnType` accepts less arguments than `Parameter`. The meaning of `ReturnType`'s parameter is identical to `Parameter`, see `Parameter` for the details.
 
 [12]: https://docs.python.org/3.5/library/inspect.html#inspect.Parameter.kind
 [13]: https://docs.python.org/2/reference/lexical_analysis.html#identifiers
