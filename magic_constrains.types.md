@@ -105,9 +105,9 @@ Explanations are as follow.
 * Similar to `Iterator[ ... ]`, `Iterable[ type ](iterable)` and `Iterable[ type, ... ](iterable)` creates a iterable proxy with lazy type instrospection on its elements. Example:
 	
    ```python
-    for i in Iterable[int]([1, 2, 3]):
-        print(i)
-    ```
+   for i in Iterable[int]([1, 2, 3]):
+       print(i)
+   ```
 
 * Similar to `Sequence[ type ]`, `Iterable[ type ]` accepts an iterable represents arbitrary number of `type` elements.
 
@@ -144,3 +144,4 @@ Explanations are as follow.
 [9]: https://docs.python.org/3.4/library/types.html#types.MappingProxyType
 [10]: https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable
 [11]: https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator
+
